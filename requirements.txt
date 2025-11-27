@@ -1,0 +1,4 @@
+Flask
+gunicorn
+opencv-python-headless
+Pillow

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+    <h2>Face Scan & Mood Detection</h2>
+    <p class="section-subtitle">
+        Allow camera access, align your face inside the frame and click
+        <strong>Capture & Analyze</strong>. The AI will detect your dominant emotion.
+    </p>
+
+    <div class="form-card">
+        <div style="display:flex; flex-wrap:wrap; gap:1rem; justify-content:center;">
+            <div>
+                <video id="video" autoplay playsinline style="width:280px; border-radius:0.8rem; border:1px solid #e5e7eb;"></video>
+            </div>
+            <div>
+                <canvas id="canvas" width="280" height="210"
+                        style="display:none;"></canvas>
+                <p class="mini-text">
+                    Make sure your face is clearly visible with good lighting.
+                </p>
+            </div>
+        </div>
+
+        <div style="margin-top:0.8rem; display:flex; gap:0.6rem; flex-wrap:wrap;">
+            <button type="button" id="captureBtn" class="btn btn-secondary">
+                Capture Frame
+            </button>
+            <button type="button" id="analyzeBtn" class="btn btn-primary">
+                Capture & Analyze
+            </button>
+        </div>
+
+        <form id="faceForm" method="POST" style="display:none;">
+            <input type="hidden" name="captured_image" id="captured_image">
+        </form>
+    </div>
+
+    {% if face_result %}
+        <div class="result-card">
+            <h3>Face Analysis Result</h3>
+
+            {% if face_result.error %}
+                <p class="warning-text">{{ face_result.error }}</p>
+            {% else %}
+                {% if face_result.face_count is not none %}
+                    <p>Faces detected: <strong>{{ face_result.face_count }}</strong></p>
+                {% endif %}
+                {% if face_result.emotion %}
+                    <p>Dominant emotion: <strong>{{ face_result.emotion|capitalize }}</strong></p>
+                {% endif %}
+
+                {% if face_result.image_rel_path %}
+                    <p class="mini-text">Captured image:</p>
+                    <img src="{{ url_for('static', filename=face_result.image_rel_path|replace('\\', '/')) }}"
+                         alt="Captured face" style="max-width:240px; border-radius:0.8rem; border:1px solid #e5e7eb;">
+                {% endif %}
+
+                <p class="mini-text" style="margin-top:0.6rem;">
+                    Note: Emotion detection is AI-based and may not be 100% accurate.
+                </p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    {% if report_id %}
+        <div class="result-card">
+            <h3>Health Report Ready</h3>
+            <p>Your combined report (symptoms + mental health + face scan) has been generated.</p>
+            <a href="{{ url_for('report', report_id=report_id) }}" class="btn btn-primary">
+                View & Download Report
+            </a>
+        </div>
+    {% endif %}
+</section>
+
+<script>
+    const video = document.getElementById("video");
+    const canvas = document.getElementById("canvas");
+    const captureBtn = document.getElementById("captureBtn");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const imgInput = document.getElementById("captured_image");
+    const form = document.getElementById("faceForm");
+
+    // Start camera
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(stream => {
+                video.srcObject = stream;
+            })
+            .catch(err => {
+                console.error(err);
+                alert("Could not access camera. Please allow permission.");
+            });
+    } else {
+        alert("Camera API not supported in this browser.");
+    }
+
+    function captureFrame() {
+        const ctx = canvas.getContext("2d");
+        canvas.style.display = "block";
+        ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    }
+
+    captureBtn.addEventListener("click", () => {
+        captureFrame();
+    });
+
+    analyzeBtn.addEventListener("click", () => {
+        captureFrame();
+        const dataURL = canvas.toDataURL("image/jpeg");
+        imgInput.value = dataURL;
+        form.submit();
+    });
+</script>
+{% endblock %}

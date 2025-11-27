@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+    <h2>AI Symptom Checker</h2>
+    <p class="section-subtitle">
+        Describe all your physical symptoms together, like:
+        “Fever from 2 days, headache, body pain and cough”.
+    </p>
+
+    <form method="POST" class="form-card">
+        <label for="symptoms">Your symptoms</label>
+        <textarea id="symptoms" name="symptoms" rows="5"
+                  placeholder="Type here...">{{ request.form.symptoms or "" }}</textarea>
+
+        <button type="submit" class="btn btn-primary">Analyze Symptoms</button>
+    </form>
+
+    {% if result %}
+        <div class="result-card">
+            <h3>Result</h3>
+            <p><strong>Risk Level:</strong>
+                <span class="tag tag-{{ result.risk_level|lower }}">{{ result.risk_level }}</span>
+            </p>
+            <h4>Possible Conditions</h4>
+            <div class="conditions-list">
+                {% for c in result.possible_conditions %}
+                    <div class="condition-item">
+                        <h5>{{ c.condition }}</h5>
+                        <p>{{ c.description }}</p>
+                        <ul>
+                            {% for a in c.advice %}
+                                <li>{{ a }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endfor %}
+            </div>
+            <p class="disclaimer">
+                This is NOT a final diagnosis. Always consult a registered doctor for medical decisions.
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

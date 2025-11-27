@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="section">
+    <h2>Mental Health Check-In</h2>
+    <p class="section-subtitle">
+        Share how you are feeling today. Be honest – this is just between you and the AI.
+    </p>
+
+    <form method="POST" class="form-card">
+        <label for="mood_text">Describe your mood, thoughts, or worries</label>
+        <textarea id="mood_text" name="mood_text" rows="6"
+                  placeholder="Example: I feel stressed because of exams and I am not able to sleep well.">
+            {{ request.form.mood_text or "" }}
+        </textarea>
+
+        <button type="submit" class="btn btn-primary">Analyze My Mood</button>
+    </form>
+
+    {% if result %}
+        <div class="result-card">
+            <h3>Your Emotional Snapshot</h3>
+            <p><strong>Mood:</strong> <span class="tag">{{ result.mood }}</span></p>
+            <p><strong>Stress Level:</strong>
+                <span class="tag tag-{{ result.stress_level|lower }}">{{ result.stress_level }}</span>
+            </p>
+
+            {% if result.red_flags %}
+                <p class="warning-text">
+                    ⚠ The text you entered contains some high-risk phrases.
+                    Please consider talking to a trusted person or a professional counselor.
+                </p>
+            {% endif %}
+
+            <h4>Suggested Self-care</h4>
+            <ul>
+                {% for s in result.suggestions %}
+                    <li>{{ s }}</li>
+                {% endfor %}
+            </ul>
+
+            <p class="disclaimer">
+                This is not a professional psychiatric diagnosis. If you feel unsafe, please seek immediate help.
+            </p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}
